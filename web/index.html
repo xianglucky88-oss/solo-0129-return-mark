@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>回标联赛</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="masthead"><p>运动模拟・裁判台</p><h1>回标联赛</h1><p class="subtitle">出手、穿门、回接。每一投都有自己的落点和裁决。</p></header>
+  <main id="workbench">
+    <section class="workspace" aria-label="主视图">
+      <div class="workspace-title"><h2>夜场红蓝友谊赛</h2><button id="sample" type="button">重载样例</button></div>
+      <div id="view"></div>
+      <p id="status" role="status" aria-live="polite">载入样例中…</p>
+    </section>
+    <section class="control" aria-label="输入与导出">
+      <h2>操作</h2><form id="controls"></form>
+      <div class="actions">
+        <button id="run" class="primary" type="button">继续出手</button>
+        <label class="upload">读取比赛档<input id="asset" type="file"></label>
+        <button id="download" type="button" disabled>下载赛果</button>
+        <button id="download-input" type="button" disabled>下载比赛档</button>
+      </div>
+      <details><summary>编辑计算输入</summary><textarea id="document" aria-label="计算输入 JSON" rows="10" spellcheck="false"></textarea><button id="apply-document" type="button">应用 JSON</button></details>
+      <section id="evidence" aria-label="结果证据"></section>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

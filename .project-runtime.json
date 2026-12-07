@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=20",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "venue",
+      "command": "node tools/check.js venue"
+    },
+    {
+      "workflow_id": "wind",
+      "command": "node tools/check.js wind"
+    },
+    {
+      "workflow_id": "gear",
+      "command": "node tools/check.js gear"
+    },
+    {
+      "workflow_id": "gate",
+      "command": "node tools/check.js gate"
+    },
+    {
+      "workflow_id": "landing",
+      "command": "node tools/check.js landing"
+    },
+    {
+      "workflow_id": "catch",
+      "command": "node tools/check.js catch"
+    },
+    {
+      "workflow_id": "penalty",
+      "command": "node tools/check.js penalty"
+    },
+    {
+      "workflow_id": "turn",
+      "command": "node tools/check.js turn"
+    },
+    {
+      "workflow_id": "score",
+      "command": "node tools/check.js score"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "node tools/check.js replay"
+    }
+  ]
+}

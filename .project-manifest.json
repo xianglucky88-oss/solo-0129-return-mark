@@ -1,0 +1,407 @@
+{
+  "project_shape": "fullstack",
+  "name": "回标联赛",
+  "modules": [
+    {
+      "id": "venue",
+      "path": "domain/venue.js",
+      "responsibility": "venue 实现的领域或界面操作",
+      "used_by": [
+        "venue"
+      ]
+    },
+    {
+      "id": "sector",
+      "path": "domain/sector.js",
+      "responsibility": "wrap、sectorOf、separation 实现的领域或界面操作",
+      "used_by": [
+        "venue",
+        "landing"
+      ]
+    },
+    {
+      "id": "gate",
+      "path": "domain/gate.js",
+      "responsibility": "judgeGate 实现的领域或界面操作",
+      "used_by": [
+        "venue",
+        "gate"
+      ]
+    },
+    {
+      "id": "run",
+      "path": "domain/run.js",
+      "responsibility": "校验并组装一次完整业务计算",
+      "used_by": [
+        "venue",
+        "wind",
+        "gear",
+        "gate",
+        "landing",
+        "catch",
+        "penalty",
+        "turn",
+        "score",
+        "replay"
+      ]
+    },
+    {
+      "id": "wind",
+      "path": "domain/wind.js",
+      "responsibility": "windCycle、windFor 实现的领域或界面操作",
+      "used_by": [
+        "wind"
+      ]
+    },
+    {
+      "id": "flight",
+      "path": "domain/flight.js",
+      "responsibility": "fly 实现的领域或界面操作",
+      "used_by": [
+        "wind",
+        "gate",
+        "landing"
+      ]
+    },
+    {
+      "id": "turn",
+      "path": "domain/turn.js",
+      "responsibility": "slot、phase 实现的领域或界面操作",
+      "used_by": [
+        "wind",
+        "turn"
+      ]
+    },
+    {
+      "id": "gear",
+      "path": "domain/gear.js",
+      "responsibility": "kit、spend 实现的领域或界面操作",
+      "used_by": [
+        "gear"
+      ]
+    },
+    {
+      "id": "throw",
+      "path": "domain/throw.js",
+      "responsibility": "resolveThrow 实现的领域或界面操作",
+      "used_by": [
+        "gear",
+        "penalty"
+      ]
+    },
+    {
+      "id": "roster",
+      "path": "domain/roster.js",
+      "responsibility": "roster 实现的领域或界面操作",
+      "used_by": [
+        "gear",
+        "score"
+      ]
+    },
+    {
+      "id": "scoring",
+      "path": "domain/scoring.js",
+      "responsibility": "award 实现的领域或界面操作",
+      "used_by": [
+        "gate",
+        "penalty",
+        "score",
+        "replay"
+      ]
+    },
+    {
+      "id": "landing",
+      "path": "domain/landing.js",
+      "responsibility": "zoneAt 实现的领域或界面操作",
+      "used_by": [
+        "landing",
+        "catch"
+      ]
+    },
+    {
+      "id": "catch",
+      "path": "domain/catch.js",
+      "responsibility": "closeCatch 实现的领域或界面操作",
+      "used_by": [
+        "catch"
+      ]
+    },
+    {
+      "id": "stamina",
+      "path": "domain/stamina.js",
+      "responsibility": "throwingCost、exert、recover 实现的领域或界面操作",
+      "used_by": [
+        "catch",
+        "penalty"
+      ]
+    },
+    {
+      "id": "log",
+      "path": "domain/log.js",
+      "responsibility": "replay 实现的领域或界面操作",
+      "used_by": [
+        "turn",
+        "replay"
+      ]
+    },
+    {
+      "id": "actions",
+      "path": "domain/actions.js",
+      "responsibility": "action 实现的领域或界面操作",
+      "used_by": [
+        "turn"
+      ]
+    },
+    {
+      "id": "ranking",
+      "path": "domain/ranking.js",
+      "responsibility": "ranking 实现的领域或界面操作",
+      "used_by": [
+        "score"
+      ]
+    },
+    {
+      "id": "web:field-map",
+      "path": "web/field-map.js",
+      "responsibility": "pitch 实现的领域或界面操作",
+      "used_by": [
+        "replay"
+      ]
+    },
+    {
+      "id": "web:scorecard",
+      "path": "web/scorecard.js",
+      "responsibility": "scorecard 实现的领域或界面操作",
+      "used_by": [
+        "replay"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "venue",
+      "name": "场地扇区与围栏",
+      "entry": "POST /api/return-mark/play",
+      "success": "门标和围栏均有合法扇区",
+      "failure": "重号或无合法回接区则拒绝比赛档",
+      "verification": "node tools/check.js venue",
+      "steps": [
+        "由 run 验证输入并运行场地扇区与围栏",
+        "门标和围栏均有合法扇区"
+      ],
+      "module_ids": [
+        "venue",
+        "sector",
+        "gate",
+        "run"
+      ]
+    },
+    {
+      "id": "wind",
+      "name": "去程门角与侧风",
+      "entry": "POST /api/return-mark/play",
+      "success": "当前投使用对应风档，横风能改变回程落点",
+      "failure": "风档超出边界则拒绝比赛档",
+      "verification": "node tools/check.js wind",
+      "steps": [
+        "由 run 验证输入并运行去程门角与侧风",
+        "当前投使用对应风档，横风能改变回程落点"
+      ],
+      "module_ids": [
+        "wind",
+        "flight",
+        "turn",
+        "run"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "回标器材与耐用度",
+      "entry": "POST /api/return-mark/play",
+      "success": "器材消耗后记录剩余寿命和出手影响",
+      "failure": "耗尽的器材触发非法出手裁决",
+      "verification": "node tools/check.js gear",
+      "steps": [
+        "由 run 验证输入并运行回标器材与耐用度",
+        "器材消耗后记录剩余寿命和出手影响"
+      ],
+      "module_ids": [
+        "gear",
+        "throw",
+        "roster",
+        "run"
+      ]
+    },
+    {
+      "id": "gate",
+      "name": "有效过门",
+      "entry": "POST /api/return-mark/play",
+      "success": "真实去程穿越登记门标才提供门分",
+      "failure": "未穿门的回接仍可按自己的资格裁决",
+      "verification": "node tools/check.js gate",
+      "steps": [
+        "由 run 验证输入并运行有效过门",
+        "真实去程穿越登记门标才提供门分"
+      ],
+      "module_ids": [
+        "gate",
+        "flight",
+        "scoring",
+        "run"
+      ]
+    },
+    {
+      "id": "landing",
+      "name": "回程落点分区",
+      "entry": "POST /api/return-mark/play",
+      "success": "回程着地分区和扇区随轨迹确定",
+      "failure": "落点落到禁接区则无法合法回接",
+      "verification": "node tools/check.js landing",
+      "steps": [
+        "由 run 验证输入并运行回程落点分区",
+        "回程着地分区和扇区随轨迹确定"
+      ],
+      "module_ids": [
+        "landing",
+        "sector",
+        "flight",
+        "run"
+      ]
+    },
+    {
+      "id": "catch",
+      "name": "回接窗口与体力扣除",
+      "entry": "POST /api/return-mark/play",
+      "success": "方向、拍数、体力和器材决定可否回接",
+      "failure": "接偏和错拍留下独立裁决理由",
+      "verification": "node tools/check.js catch",
+      "steps": [
+        "由 run 验证输入并运行回接窗口与体力扣除",
+        "方向、拍数、体力和器材决定可否回接"
+      ],
+      "module_ids": [
+        "catch",
+        "landing",
+        "stamina",
+        "run"
+      ]
+    },
+    {
+      "id": "penalty",
+      "name": "失误与连段",
+      "entry": "POST /api/return-mark/play",
+      "success": "失误影响连段，休息改变体力",
+      "failure": "犯规时保留历史得分但当前投不能按成功回接计分",
+      "verification": "node tools/check.js penalty",
+      "steps": [
+        "由 run 验证输入并运行失误与连段",
+        "失误影响连段，休息改变体力"
+      ],
+      "module_ids": [
+        "scoring",
+        "stamina",
+        "throw",
+        "run"
+      ]
+    },
+    {
+      "id": "turn",
+      "name": "交替出手",
+      "entry": "POST /api/return-mark/play",
+      "success": "按选手与回合交替消费投签",
+      "failure": "超出规定投次则拒绝该比赛档",
+      "verification": "node tools/check.js turn",
+      "steps": [
+        "由 run 验证输入并运行交替出手",
+        "按选手与回合交替消费投签"
+      ],
+      "module_ids": [
+        "turn",
+        "log",
+        "actions",
+        "run"
+      ]
+    },
+    {
+      "id": "score",
+      "name": "比分与排名",
+      "entry": "POST /api/return-mark/play",
+      "success": "同一场当前排名按既定指标计算",
+      "failure": "连段中断后不能继续获得旧连段加分",
+      "verification": "node tools/check.js score",
+      "steps": [
+        "由 run 验证输入并运行比分与排名",
+        "同一场当前排名按既定指标计算"
+      ],
+      "module_ids": [
+        "scoring",
+        "ranking",
+        "roster",
+        "run"
+      ]
+    },
+    {
+      "id": "replay",
+      "name": "逐投复盘",
+      "entry": "POST /api/return-mark/play",
+      "success": "重放同一初始条件和动作得到同一轨迹和结算",
+      "failure": "未经验证的动作格式不进入复盘",
+      "verification": "node tools/check.js replay",
+      "steps": [
+        "由 run 验证输入并运行逐投复盘",
+        "重放同一初始条件和动作得到同一轨迹和结算"
+      ],
+      "module_ids": [
+        "log",
+        "run",
+        "scoring",
+        "web:field-map",
+        "web:scorecard"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "venue",
+        "description": "门标和围栏均有合法扇区"
+      },
+      {
+        "id": "wind",
+        "description": "当前投使用对应风档，横风能改变回程落点"
+      },
+      {
+        "id": "gear",
+        "description": "器材消耗后记录剩余寿命和出手影响"
+      },
+      {
+        "id": "gate",
+        "description": "真实去程穿越登记门标才提供门分"
+      },
+      {
+        "id": "landing",
+        "description": "回程着地分区和扇区随轨迹确定"
+      },
+      {
+        "id": "catch",
+        "description": "方向、拍数、体力和器材决定可否回接"
+      },
+      {
+        "id": "penalty",
+        "description": "失误影响连段，休息改变体力"
+      },
+      {
+        "id": "turn",
+        "description": "按选手与回合交替消费投签"
+      },
+      {
+        "id": "score",
+        "description": "同一场当前排名按既定指标计算"
+      },
+      {
+        "id": "replay",
+        "description": "重放同一初始条件和动作得到同一轨迹和结算"
+      }
+    ]
+  }
+}
