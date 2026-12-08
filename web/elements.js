@@ -20,7 +20,7 @@ export function choice(form, label, name, options, value) {
   return select;
 }
 
-export function table(parent, headings, rows) {
+export function scoreTable(parent, headings, rows) {
   const list = element('table', undefined, parent);
   const columns = element('tr', undefined, element('thead', undefined, list));
   for (const heading of headings) element('th', heading, columns).scope = 'col';

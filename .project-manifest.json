@@ -175,6 +175,42 @@
       "used_by": [
         "replay"
       ]
+    },
+    {
+      "id": "league-desk",
+      "path": "domain/league-desk.js",
+      "responsibility": "汇总裁判审核与积分结果",
+      "used_by": [
+        "league_certify",
+        "league_withdraw"
+      ]
+    },
+    {
+      "id": "league-card",
+      "path": "domain/league-card.js",
+      "responsibility": "校验赛程和裁判修订记录",
+      "used_by": [
+        "league_certify",
+        "league_withdraw"
+      ]
+    },
+    {
+      "id": "fixture-review",
+      "path": "domain/fixture-review.js",
+      "responsibility": "应用裁判记录并重放受影响的赛程",
+      "used_by": [
+        "league_certify",
+        "league_withdraw"
+      ]
+    },
+    {
+      "id": "league-table",
+      "path": "domain/league-table.js",
+      "responsibility": "按有效签认累积积分和净分",
+      "used_by": [
+        "league_certify",
+        "league_withdraw"
+      ]
     }
   ],
   "workflows": [
@@ -358,6 +394,42 @@
         "web:field-map",
         "web:scorecard"
       ]
+    },
+    {
+      "id": "league_certify",
+      "name": "签认与积分榜",
+      "entry": "POST /api/return-mark/league",
+      "success": "只有有效签认的完赛场次进入积分榜，重新签认后恢复计分",
+      "failure": "改判使签认失效，未完赛不能签认",
+      "verification": "node tools/check.js league_certify",
+      "steps": [
+        "签认与积分榜",
+        "只有有效签认的完赛场次进入积分榜，重新签认后恢复计分"
+      ],
+      "module_ids": [
+        "league-desk",
+        "league-card",
+        "fixture-review",
+        "league-table"
+      ]
+    },
+    {
+      "id": "league_withdraw",
+      "name": "撤回投次",
+      "entry": "POST /api/return-mark/league",
+      "success": "撤回指定投次后从该投重开，审计列出撤回后的全部下游投次",
+      "failure": "失效场次不能留在积分榜",
+      "verification": "node tools/check.js league_withdraw",
+      "steps": [
+        "撤回投次",
+        "撤回指定投次后从该投重开，审计列出撤回后的全部下游投次"
+      ],
+      "module_ids": [
+        "league-desk",
+        "league-card",
+        "fixture-review",
+        "league-table"
+      ]
     }
   ],
   "complexity": {
@@ -401,6 +473,14 @@
       {
         "id": "replay",
         "description": "重放同一初始条件和动作得到同一轨迹和结算"
+      },
+      {
+        "id": "league_certify",
+        "description": "只有有效签认的完赛场次进入积分榜，重新签认后恢复计分"
+      },
+      {
+        "id": "league_withdraw",
+        "description": "撤回指定投次后从该投重开，审计列出撤回后的全部下游投次"
       }
     ]
   }

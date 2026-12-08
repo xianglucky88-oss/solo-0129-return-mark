@@ -1,5 +1,6 @@
 import { getExample, compute } from './http.js';
 import { download } from './download.js';
+import { mountLeague } from './league-workspace.js';
 import * as workbench from './workbench.js';
 
 const { setup, nextInput, importAsset, present, filename } = workbench;
@@ -92,3 +93,5 @@ saveInput?.addEventListener('click', () => {
   if (current) download(workbench.inputFilename, current.input);
 });
 reset();
+
+mountLeague(at('league-panel'));

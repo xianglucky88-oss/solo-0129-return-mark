@@ -51,6 +51,14 @@
     {
       "workflow_id": "replay",
       "command": "node tools/check.js replay"
+    },
+    {
+      "workflow_id": "league_certify",
+      "command": "node tools/check.js league_certify"
+    },
+    {
+      "workflow_id": "league_withdraw",
+      "command": "node tools/check.js league_withdraw"
     }
   ]
 }

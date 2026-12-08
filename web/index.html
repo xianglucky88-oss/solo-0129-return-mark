@@ -26,6 +26,13 @@
       <section id="evidence" aria-label="结果证据"></section>
     </section>
   </main>
+  <section id="league-panel" class="workspace" aria-labelledby="league-title">
+    <div class="workspace-title"><h2 id="league-title">联赛复核</h2><button data-example type="button">载入联赛复核样例</button></div>
+    <details><summary>编辑联赛复核输入</summary><textarea data-input aria-label="联赛复核 JSON" rows="9" spellcheck="false"></textarea></details>
+    <div class="actions"><button data-run class="primary" type="button">运行联赛复核</button><button data-export type="button" disabled>下载签认结果</button></div>
+    <p data-status role="status" aria-live="polite"></p>
+    <div data-result></div>
+  </section>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

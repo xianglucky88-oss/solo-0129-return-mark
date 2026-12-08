@@ -3,8 +3,9 @@ import { run } from '../domain/run.js';
 import { example } from '../domain/example.js';
 import { InputError } from '../domain/validate.js';
 import { staticAsset } from './static.js';
-import { readDocument, RequestError } from './request.js';
+import { readDocument, readLeague, RequestError } from './request.js';
 import { paths, maxBody } from './config.js';
+import { closeLeague, refereeSample } from '../domain/league-desk.js';
 
 function json(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -19,6 +20,17 @@ export function createApp() {
       const path = new URL(req.url, 'http://localhost').pathname;
       if (req.method === 'GET' && path === paths.example) {
         json(res, 200, example());
+        return;
+      }
+      if (path === paths.league) {
+        if (req.method === 'GET') {
+          json(res, 200, refereeSample());
+        } else if (req.method === 'POST') {
+          json(res, 200, closeLeague(await readLeague(req)));
+        } else {
+          res.setHeader('Allow', 'GET, POST');
+          throw new RequestError(405, '联赛复核只接受 GET 或 POST');
+        }
         return;
       }
       if (path === paths.run) {

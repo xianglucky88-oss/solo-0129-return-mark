@@ -1,3 +1,4 @@
+import { closeLeague, refereeSample } from '../domain/league-desk.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from '../server/app.js';
@@ -27,6 +28,19 @@ try {
   const result = await post(JSON.stringify(sample));
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), JSON.parse(JSON.stringify(run(sample))));
+  const flowSample = await request(paths.league);
+  assert.equal(flowSample.status, 200);
+  const postFlow = body => request(paths.league, { method:'POST', headers:{'Content-Type':'application/json'},body });
+  assert.equal((await postFlow('[]')).status,422);
+  assert.equal((await postFlow('{}')).status,422);
+  assert.equal((await request(paths.league,{ method:'PUT' })).status,405);
+  const input = await flowSample.json();
+  assert.deepEqual(input, refereeSample());
+  const evaluated = await postFlow(JSON.stringify(input));
+  assert.equal(evaluated.status,200);
+  assert.deepEqual(await evaluated.json(),JSON.parse(JSON.stringify(closeLeague(input))));
+  assert.equal((await request('/league-workspace.js')).status,200);
+  console.log('HTTP 通过联赛复核样例、实算、无效输入与模块加载');
   console.log('HTTP 通过 首页、ES 模块、错误响应、样例与同源实算');
 } finally {
   server.closeAllConnections();

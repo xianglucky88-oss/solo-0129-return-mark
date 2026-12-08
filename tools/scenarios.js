@@ -1,3 +1,4 @@
+import { closeLeague, refereeSample } from '../domain/league-desk.js';
 import assert from 'node:assert/strict';
 import { run } from '../domain/run.js';
 import { example } from '../domain/example.js';
@@ -12,6 +13,27 @@ function play(moves, configure = () => {}) {
 }
 
 export const scenarios = {
+  league_certify() {
+    const input = refereeSample();
+    const review = closeLeague(input);
+    assert.equal(review.sealed, false);
+    assert.equal(review.table[0].played, 1);
+    assert.equal(review.fixtures[1].audit[1].invalidatedCertificate, '梁裁判');
+    assert(review.fixtures[1].audit[1].changedTurns.includes(3));
+    input.fixtures[1].revisions.push({ kind:'certify', referee:'杨裁判' });
+    assert.equal(closeLeague(input).sealed, true);
+    assert.equal(closeLeague(input).table[0].played, 2);
+  },
+  league_withdraw() {
+    const input = refereeSample();
+    input.fixtures[0].revisions.push({ kind:'withdraw', turn:3, reason:'录像缺失' });
+    const result = closeLeague(input);
+    assert.equal(result.fixtures[0].phase,'open');
+    assert.deepEqual(result.fixtures[0].audit.at(-1).changedTurns,[3,4]);
+    assert.equal(result.table[0].played,0);
+    input.fixtures[0].revisions.push({ kind:'certify',referee:'杜裁判' });
+    assert.throws(() => closeLeague(input), /只有完赛/);
+  },
   venue() {
     assert.equal(play([shot({ heading: 3, catchSector: 7 })]).events[0].outcome.zone, 'closed');
     assert.throws(() => play([], input => { input.venue.gates = [1, 1]; }), /不能重复/);

@@ -1,3 +1,5 @@
+import { leagueBodyLimit } from './config.js';
+
 export class RequestError extends Error {
   constructor(status, message) {
     super(message);
@@ -24,4 +26,12 @@ export async function readDocument(req, limit) {
   } catch {
     throw new RequestError(400, 'JSON 无法读取');
   }
+}
+
+export async function readLeague(request) {
+  const input = await readDocument(request, leagueBodyLimit);
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new RequestError(422, '联赛复核输入须为 JSON 对象');
+  }
+  return input;
 }

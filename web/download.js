@@ -7,3 +7,7 @@ export function download(name, content) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+export function exportLeague(value) {
+  return download('league-audit.json', value);
+}

@@ -16,3 +16,6 @@ coverage/
 !.env.*.example
 !.env.*.sample
 !.env.*.template
+
+# 本机下载的联赛复核交付文件
+/league-audit.json
